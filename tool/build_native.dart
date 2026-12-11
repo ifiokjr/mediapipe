@@ -187,6 +187,51 @@ void _applyCompatibilityPatches(Directory repositoryRoot, Directory upstream, Na
         '    patches = ["@//third_party:$patchName"],\n'
         '    strip_prefix = "opencv-3.4.11",',
   );
+  // Bitbucket discontinued legacy Mercurial archive URLs (HTTP 410 Gone).
+  // Backport google-ai-edge/mediapipe@85712e38d22ec8bbac50220a6aca34dc21efe6f6
+  // to fetch the checksum-pinned marton78/pffft v1.3.2 release from GitHub.
+  _replaceExactly(
+    File.fromUri(upstream.uri.resolve('WORKSPACE')),
+    'http_archive(\n'
+        '    name = "pffft",\n'
+        '    build_file = "@//third_party:pffft.BUILD",\n'
+        '    strip_prefix = "jpommier-pffft-7c3b5a7dc510",\n'
+        '    urls = ["https://bitbucket.org/jpommier/pffft/get/7c3b5a7dc510.zip"],\n'
+        ')',
+    'http_archive(\n'
+        '    name = "pffft",\n'
+        '    build_file = "@//third_party:pffft.BUILD",\n'
+        '    sha256 = "e7e95e930fcaaeeef3c70d23f4d280fcbdd3767c7a2fdb6a7c8ef27157d13ae9",\n'
+        '    strip_prefix = "pffft-1.3.2",\n'
+        '    urls = ["https://github.com/marton78/pffft/archive/refs/tags/v1.3.2.tar.gz"],\n'
+        ')',
+  );
+  final File pffftBuild = File.fromUri(upstream.uri.resolve('third_party/pffft.BUILD'));
+  _replaceExactly(pffftBuild, 'exports_files(["LICENSE"])', 'exports_files(["LICENSE.txt"])');
+  _replaceExactly(
+    pffftBuild,
+    '    srcs = ["pffft.c"],\n'
+        '    hdrs = ["pffft.h"],',
+    '    srcs = [\n'
+        '        "src/pffft.c",\n'
+        '        "src/pffft_common.c",\n'
+        '        "src/pffft_priv_impl.h",\n'
+        '        "src/sse2neon.h",\n'
+        '    ] + glob([\n'
+        '        "src/simd/*.h",\n'
+        '    ]),\n'
+        '    hdrs = ["include/pffft/pffft.h"],',
+  );
+  _replaceExactly(
+    pffftBuild,
+    '    visibility = ["//visibility:public"],',
+    '    defines = ["PFFFT_STATIC_DEFINE"],\n'
+        '    includes = [\n'
+        '        "include",\n'
+        '        "include/pffft",\n'
+        '    ],\n'
+        '    visibility = ["//visibility:public"],',
+  );
   final File aggregateBuild = File.fromUri(upstream.uri.resolve('mediapipe/tasks/c/BUILD'));
   if (target.isAndroid) {
     _replaceExactly(
