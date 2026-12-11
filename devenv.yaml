@@ -6,8 +6,8 @@ inputs:
       nixpkgs:
         follows: nixpkgs
   ifiokjr-nixpkgs:
-    # Carries monochange 0.21.0 and mdt 0.9.6.
-    url: github:ifiokjr/nixpkgs/f05c13ee01b6ea8d0572591d269d1f6a46e44c45
+    # Carries monochange 0.26.0 and mdt 0.9.10.
+    url: github:ifiokjr/nixpkgs/9f72df62aa05078267c9646e344ff364555e2b7f
     inputs:
       nixpkgs:
         follows: nixpkgs
