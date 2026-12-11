@@ -33,6 +33,47 @@ http_archive(
     build_file_content = all_content,
     strip_prefix = "opencv-3.4.11",
 )
+
+http_archive(
+    name = "pffft",
+    build_file = "@//third_party:pffft.BUILD",
+    strip_prefix = "jpommier-pffft-7c3b5a7dc510",
+    urls = ["https://bitbucket.org/jpommier/pffft/get/7c3b5a7dc510.zip"],
+)
+''';
+
+const String _upstreamPffftBuild = '''
+package(default_visibility = ["//visibility:public"])
+
+licenses(["notice"])  # FFTPACKv5 License.
+
+exports_files(["LICENSE"])
+
+config_setting(
+    name = "android-armv7",
+    constraint_values = [
+        "@platforms//os:android",
+        "@platforms//cpu:armv7",
+    ],
+)
+
+cc_library(
+    name = "pffft",
+    srcs = ["pffft.c"],
+    hdrs = ["pffft.h"],
+    copts = select({
+        "@bazel_tools//src/conditions:windows": [
+            "/D_USE_MATH_DEFINES",
+            "/W0",
+        ],
+        ":android-armv7": [
+            "-mfpu=neon",
+            "-mfloat-abi=softfp",
+        ],
+        "//conditions:default": [],
+    }),
+    visibility = ["//visibility:public"],
+)
 ''';
 
 const String _upstreamBuild = '''
@@ -78,6 +119,7 @@ void main() {
       File('${upstream.path}/MODULE.bazel').writeAsStringSync(_upstreamModule);
       File('${upstream.path}/WORKSPACE').writeAsStringSync(_upstreamWorkspace);
       File('${upstream.path}/third_party/BUILD').writeAsStringSync(_upstreamThirdPartyBuild);
+      File('${upstream.path}/third_party/pffft.BUILD').writeAsStringSync(_upstreamPffftBuild);
       File('${upstream.path}/mediapipe/tasks/c/BUILD').writeAsStringSync(_upstreamBuild);
       File(
         '${upstream.path}/mediapipe/tasks/c/mediapipe_tasks_c_version_script.lds',
@@ -101,6 +143,23 @@ void main() {
       expect(
         read('WORKSPACE'),
         contains('patches = ["@//third_party:opencv_modern_toolchains.patch"],'),
+      );
+      expect(
+        read('WORKSPACE'),
+        contains(
+          '    sha256 = "e7e95e930fcaaeeef3c70d23f4d280fcbdd3767c7a2fdb6a7c8ef27157d13ae9",\n'
+          '    strip_prefix = "pffft-1.3.2",\n'
+          '    urls = ["https://github.com/marton78/pffft/archive/refs/tags/v1.3.2.tar.gz"],',
+        ),
+      );
+      expect(read('WORKSPACE'), isNot(contains('bitbucket.org/jpommier/pffft')));
+      expect(read('third_party/pffft.BUILD'), contains('exports_files(["LICENSE.txt"])'));
+      expect(read('third_party/pffft.BUILD'), contains('"src/pffft_common.c",'));
+      expect(read('third_party/pffft.BUILD'), contains('hdrs = ["include/pffft/pffft.h"],'));
+      expect(read('third_party/pffft.BUILD'), contains('defines = ["PFFFT_STATIC_DEFINE"],'));
+      expect(
+        read('third_party/pffft.BUILD'),
+        contains('    includes = [\n        "include",\n        "include/pffft",\n    ],'),
       );
       expect(
         read('mediapipe/tasks/c/BUILD'),
@@ -146,11 +205,15 @@ void main() {
       applyCompatibilityPatches(repositoryRoot, upstream, target);
       final String build = read('mediapipe/tasks/c/BUILD');
       final String module = read('MODULE.bazel');
+      final String workspace = read('WORKSPACE');
+      final String pffftBuild = read('third_party/pffft.BUILD');
 
       applyCompatibilityPatches(repositoryRoot, upstream, target);
 
       expect(read('mediapipe/tasks/c/BUILD'), build);
       expect(read('MODULE.bazel'), module);
+      expect(read('WORKSPACE'), workspace);
+      expect(read('third_party/pffft.BUILD'), pffftBuild);
       expect(build.split('"@libyuv"'), hasLength(2));
     });
 
