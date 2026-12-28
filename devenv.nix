@@ -9,6 +9,7 @@
 let
   isCI = builtins.getEnv "CI" != "";
   extra = inputs.ifiokjr-nixpkgs.packages.${pkgs.stdenv.system};
+  monochange = inputs.ifiokjr-monochange.packages.${pkgs.stdenv.system}.monochange;
   resolveFlutterSdk = ''
     unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_CONFIG GIT_CONFIG_PARAMETERS
     unset GIT_CONFIG_COUNT GIT_OBJECT_DIRECTORY GIT_DIR GIT_WORK_TREE
@@ -63,7 +64,7 @@ in
       ktlint
       llvm
       extra.mdt
-      extra.monochange
+      monochange
       nixfmt-rfc-style
       patchelf
       shfmt

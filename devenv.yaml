@@ -5,8 +5,14 @@ inputs:
     inputs:
       nixpkgs:
         follows: nixpkgs
+  ifiokjr-monochange:
+    # Carries monochange 0.27.1, kept separate so mdt keeps its pinned version.
+    url: github:ifiokjr/nixpkgs/9674b3678e2123536d1635949adaf98bdd4e3c1f
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
   ifiokjr-nixpkgs:
-    # Carries monochange 0.26.0 and mdt 0.9.10.
+    # Carries mdt 0.9.10.
     url: github:ifiokjr/nixpkgs/9f72df62aa05078267c9646e344ff364555e2b7f
     inputs:
       nixpkgs:
